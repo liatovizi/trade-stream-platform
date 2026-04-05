@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/instrument_v1.json",
+  "title": "InstrumentRefV1",
+  "type": "object",
+  "required": ["event_id", "symbol", "updated_ts", "currency", "lot_size"],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "symbol": { "type": "string" },
+    "updated_ts": { "type": "string", "format": "date-time" },
+    "currency": { "type": "string" },
+    "lot_size": { "type": "number" },
+    "sector": { "type": "string" },
+    "mic": { "type": "string" }
+  },
+  "additionalProperties": true
+}

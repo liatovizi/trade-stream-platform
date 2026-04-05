@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/trade_v1.json",
+  "title": "TradeEventV1",
+  "type": "object",
+  "required": [
+    "event_id",
+    "symbol",
+    "trade_ts",
+    "ingest_ts",
+    "price",
+    "quantity",
+    "exchange",
+    "trade_type",
+    "producer_version"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "symbol": { "type": "string", "minLength": 1, "maxLength": 16 },
+    "trade_ts": { "type": "string", "format": "date-time" },
+    "ingest_ts": { "type": "string", "format": "date-time" },
+    "trade_ts_ms": { "type": "integer", "description": "Epoch millis for Flink event time" },
+    "ingest_ts_ms": { "type": "integer" },
+    "price": { "type": "number" },
+    "quantity": { "type": "number" },
+    "exchange": { "type": "string" },
+    "trade_type": { "type": "string" },
+    "producer_version": { "type": "string" },
+    "schema_version": { "type": "string", "default": "1" }
+  },
+  "additionalProperties": true
+}

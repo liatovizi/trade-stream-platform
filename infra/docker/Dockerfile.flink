@@ -1,0 +1,47 @@
+# Flink 1.18 + PyFlink + Iceberg + Kafka + S3 (MinIO)
+FROM flink:1.18.1-scala_2.12-java11
+
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# PyFlink (pemja builds JNI: need JDK headers + compiler; image JRE at /opt/java/openjdk has no include/)
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip python3-dev \
+    openjdk-11-jdk-headless \
+    build-essential \
+    && ln -sf /usr/bin/python3 /usr/bin/python \
+    && rm -rf /var/lib/apt/lists/*
+RUN JAVA_HOME="$(dirname "$(dirname "$(readlink -f "$(which javac)")")")" \
+    && pip3 install --no-cache-dir apache-flink==1.18.1 kafka-python requests
+
+ENV FLINK_PLUGINS_DIR=/opt/flink/plugins
+RUN mkdir -p "$FLINK_PLUGINS_DIR/s3-fs-hadoop" \
+    && curl -fsSL https://repo1.maven.org/maven2/org/apache/flink/flink-s3-fs-hadoop/1.18.1/flink-s3-fs-hadoop-1.18.1.jar \
+    -o "$FLINK_PLUGINS_DIR/s3-fs-hadoop/flink-s3-fs-hadoop-1.18.1.jar"
+
+WORKDIR /opt/flink/lib
+# Remove low-op connector to avoid conflicts (optional)
+RUN rm -f flink-sql-connector-kafka*.jar 2>/dev/null || true
+
+RUN curl -fsSL -O https://repo1.maven.org/maven2/org/apache/flink/flink-sql-connector-kafka/3.1.0-1.18/flink-sql-connector-kafka-3.1.0-1.18.jar \
+    && curl -fsSL -O https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-flink-runtime-1.18/1.5.2/iceberg-flink-runtime-1.18-1.5.2.jar \
+    && curl -fsSL -O https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-aws-bundle/1.5.2/iceberg-aws-bundle-1.5.2.jar \
+    && curl -fsSL -O https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-client-api/3.3.4/hadoop-client-api-3.3.4.jar \
+    && curl -fsSL -O https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-client-runtime/3.3.4/hadoop-client-runtime-3.3.4.jar
+
+# Hadoop 3.3 client pair: API jars + shaded runtime (commons-configuration2, etc.) so Flink HadoopUtils / Iceberg catalog init succeed
+ENV HADOOP_CLASSPATH="/opt/flink/lib/hadoop-client-api-3.3.4.jar:/opt/flink/lib/hadoop-client-runtime-3.3.4.jar"
+
+# Flink conf: S3 / MinIO + checkpointing
+RUN printf '%s\n' \
+  's3.endpoint: http://minio:9000' \
+  's3.path.style.access: true' \
+  's3.aws.credentials.provider: org.apache.hadoop.fs.s3a.SimpleAWSCredentialsProvider' \
+  >> /opt/flink/conf/flink-conf.yaml \
+  && printf '%s\n' \
+  'fs.s3a.endpoint: http://minio:9000' \
+  'fs.s3a.path.style.access: true' \
+  'fs.s3a.aws.credentials.provider: org.apache.hadoop.fs.s3a.SimpleAWSCredentialsProvider' \
+  >> /opt/flink/conf/flink-conf.yaml
+
+USER flink

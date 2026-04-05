@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/quote_v1.json",
+  "title": "QuoteEventV1",
+  "type": "object",
+  "required": [
+    "event_id",
+    "symbol",
+    "quote_ts",
+    "bid",
+    "ask",
+    "bid_size",
+    "ask_size",
+    "exchange"
+  ],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "symbol": { "type": "string" },
+    "quote_ts": { "type": "string", "format": "date-time" },
+    "bid": { "type": "number" },
+    "ask": { "type": "number" },
+    "bid_size": { "type": "number" },
+    "ask_size": { "type": "number" },
+    "exchange": { "type": "string" }
+  },
+  "additionalProperties": true
+}

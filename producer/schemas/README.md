@@ -1,0 +1,1 @@
+Canonical JSON Schemas live in the repo root [`schemas/`](../schemas/) (`trade_v1.json`, `trade_v2.json`, `quote_v1.json`, `instrument_v1.json`). The simulator targets those contracts; v2 adds `trade_condition`, `source_app_name`, and optional nested `source`.
